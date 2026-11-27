@@ -313,33 +313,42 @@ public interface SoftIndicatorsConfig extends Config
 		return "";
 	}
 
-	@ConfigItem(keyName = "npcPositionMode", name = "NPC position",
-		description = "Smooth follows the model, True tile shows the server position", section = npcSection, position = 3)
-	default PositionMode npcPositionMode()
+	@ConfigItem(keyName = "npcTrueTile", name = "NPC true tile",
+		description = "Additionally show the tile(s) the server sees the NPC on. Large NPCs get their full size",
+		section = npcSection, position = 3)
+	default boolean npcTrueTile()
 	{
-		return PositionMode.SMOOTH;
+		return true;
 	}
 
-	@ConfigItem(keyName = "npcNames", name = "Draw names above NPC", description = "", section = npcSection, position = 4)
+	@Alpha
+	@ConfigItem(keyName = "npcTrueTileColor", name = "NPC true tile color", description = "",
+		section = npcSection, position = 4)
+	default Color npcTrueTileColor()
+	{
+		return new Color(220, 120, 120, 150);
+	}
+
+	@ConfigItem(keyName = "npcNames", name = "Draw names above NPC", description = "", section = npcSection, position = 5)
 	default boolean npcNames()
 	{
 		return false;
 	}
 
-	@ConfigItem(keyName = "ignoreDeadNpcs", name = "Ignore dead NPCs", description = "", section = npcSection, position = 5)
+	@ConfigItem(keyName = "ignoreDeadNpcs", name = "Ignore dead NPCs", description = "", section = npcSection, position = 6)
 	default boolean ignoreDeadNpcs()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "ignorePets", name = "Ignore pets", description = "", section = npcSection, position = 6)
+	@ConfigItem(keyName = "ignorePets", name = "Ignore pets", description = "", section = npcSection, position = 7)
 	default boolean ignorePets()
 	{
 		return true;
 	}
 
 	@ConfigItem(keyName = "npcTagMenu", name = "Shift-click tag menu",
-		description = "Shift + right-click an NPC: Tag / Untag", section = npcSection, position = 7)
+		description = "Shift + right-click an NPC: Tag / Untag", section = npcSection, position = 8)
 	default boolean npcTagMenu()
 	{
 		return true;

@@ -119,7 +119,7 @@ class SoftIndicatorsOverlay extends Overlay
 
 		collectGroundMarkers(wv, plane, tiles, groups, labels);
 		collectPlayerTiles(wv, local, tiles, actors, labels);
-		collectNpcs(wv, actors, labels);
+		collectNpcs(wv, tiles, actors, labels);
 		collectOtherPlayers(wv, actors, labels);
 
 		if (tiles.isEmpty() && groups.isEmpty() && actors.isEmpty() && labels.isEmpty())
@@ -290,7 +290,7 @@ class SoftIndicatorsOverlay extends Overlay
 		}
 	}
 
-	private void collectNpcs(WorldView wv, List<Ring> out, List<Label> labels)
+	private void collectNpcs(WorldView wv, List<Ring> tiles, List<Ring> out, List<Label> labels)
 	{
 		List<String> patterns = plugin.getNpcPatterns();
 		if (!config.npcTiles() || patterns.isEmpty())
@@ -317,10 +317,18 @@ class SoftIndicatorsOverlay extends Overlay
 				continue;
 			}
 			int size = comp != null ? comp.getSize() : 1;
-			Ring r = npcRing(wv, npc, size, config.npcColor());
-			if (r != null)
+			LocalPoint lp = npc.getLocalLocation();
+			if (lp != null)
 			{
-				out.add(r);
+				out.add(new Ring(lp.getX(), lp.getY(), lp, size, config.npcColor()));
+			}
+			if (config.npcTrueTile())
+			{
+				Ring t = npcTrueTile(wv, npc, size, config.npcTrueTileColor());
+				if (t != null)
+				{
+					tiles.add(t);
+				}
 			}
 			if (config.npcNames())
 			{
@@ -361,21 +369,16 @@ class SoftIndicatorsOverlay extends Overlay
 		return new Ring(lp.getX(), lp.getY(), lp, 1, c);
 	}
 
-	private Ring npcRing(WorldView wv, NPC npc, int size, Color c)
+	/** Server position = south-west tile of the NPC -> shape centred on its whole area. */
+	private Ring npcTrueTile(WorldView wv, NPC npc, int size, Color c)
 	{
-		if (config.npcPositionMode() == PositionMode.TRUE_TILE)
+		LocalPoint sw = LocalPoint.fromWorld(wv, npc.getWorldLocation());
+		if (sw == null)
 		{
-			// Server position = south-west tile -> move to the centre of the area
-			LocalPoint sw = LocalPoint.fromWorld(wv, npc.getWorldLocation());
-			if (sw == null)
-			{
-				return null;
-			}
-			int off = (size - 1) * TILE / 2;
-			return new Ring(sw.getX() + off, sw.getY() + off, sw, size, c);
+			return null;
 		}
-		LocalPoint lp = npc.getLocalLocation();
-		return lp == null ? null : new Ring(lp.getX(), lp.getY(), lp, size, c);
+		int off = (size - 1) * TILE / 2;
+		return new Ring(sw.getX() + off, sw.getY() + off, sw, size, c);
 	}
 
 	private static boolean matchesAny(List<String> patterns, String name)
